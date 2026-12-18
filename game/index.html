@@ -3,124 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>冬至夜食堂 · 汤圆牌局 — Winter Solstice Diner: Tangyuan Card Duel</title>
+<title>冬至夜食堂 · 汤圆牌局</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  :root{--gold:#e8b64c;--cream:#fff3d6;--red:#d9534f;--dark:#171009}
-  body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#0d0906;color:var(--cream);min-height:100vh;overflow-x:hidden}
-  /* ---- night kitchen backdrop ---- */
-  .bg{position:fixed;inset:0;background:
-    radial-gradient(ellipse 700px 420px at 50% -60px, rgba(255,190,90,.38), transparent 65%),
-    radial-gradient(ellipse 500px 300px at 12% 20%, rgba(255,150,60,.14), transparent 60%),
-    linear-gradient(180deg,#241407 0%,#1a0f05 45%,#120a04 100%);z-index:0}
-  .window{position:fixed;top:26px;right:4vw;width:190px;height:230px;border:6px solid #4a2c12;border-radius:8px;background:linear-gradient(180deg,#1b2a4a,#2c4470);overflow:hidden;z-index:0;box-shadow:0 0 40px rgba(0,0,0,.6)}
-  .window::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:#4a2c12}
-  .window::after{content:"";position:absolute;top:50%;left:0;right:0;height:5px;background:#4a2c12}
-  .snow{position:absolute;color:#fff;opacity:.9;animation:fall linear infinite}
-  @keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(250px)}}
-  .lamp{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:1;text-align:center}
-  .lamp .cord{width:3px;height:44px;background:#3a2410;margin:0 auto}
-  .lamp .shade{width:150px;height:52px;background:linear-gradient(180deg,#7a4a1c,#a86a28);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);margin:0 auto}
-  .lamp .glow{width:90px;height:90px;background:radial-gradient(circle,#ffe9a8 0%,rgba(255,210,110,.35) 45%,transparent 70%);margin:-30px auto 0;border-radius:50%}
-  .steam{position:fixed;bottom:190px;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none}
-  .steam span{display:inline-block;font-size:30px;opacity:.35;animation:rise 2.6s ease-in-out infinite}
-  .steam span:nth-child(2){animation-delay:.7s}.steam span:nth-child(3){animation-delay:1.3s}
-  @keyframes rise{0%{transform:translateY(10px) scale(.8);opacity:0}40%{opacity:.4}100%{transform:translateY(-46px) scale(1.15);opacity:0}}
-  .wrap{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:118px 16px 30px}
-  /* ---- HUD ---- */
-  .hud{display:flex;gap:14px;justify-content:space-between;align-items:stretch;margin-bottom:12px}
-  .panel{background:rgba(38,22,8,.88);border:2px solid rgba(232,182,76,.55);border-radius:14px;padding:10px 16px;min-width:230px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-  .panel h3{font-size:19px;color:var(--gold);letter-spacing:1px}
-  .panel .sub{font-size:12px;opacity:.75}
-  .bar{height:16px;background:#3a2410;border-radius:9px;margin-top:7px;overflow:hidden;border:1px solid #6b451a}
-  .bar i{display:block;height:100%;background:linear-gradient(90deg,#e88a4c,#e8b64c);border-radius:9px;transition:width .5s}
-  .stats{display:flex;gap:16px;margin-top:7px;font-size:16px}
-  .stats b{color:#ffd98a;font-size:20px}
-  .center-hud{text-align:center;flex:1}
-  .turn-banner{font-size:22px;font-weight:800;color:#ffd98a;text-shadow:0 2px 8px rgba(0,0,0,.6)}
-  .msg{min-height:26px;font-size:16px;margin-top:4px;color:#ffe9b8}
-  /* ---- opponent hand ---- */
-  .opp-hand{display:flex;justify-content:center;gap:8px;margin:6px 0 14px}
-  .card-back{width:64px;height:92px;border-radius:9px;background:repeating-linear-gradient(45deg,#7a3b16,#7a3b16 8px,#8f4a1f 8px,#8f4a1f 16px);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
-  /* ---- table center ---- */
-  .table{display:flex;gap:18px;justify-content:center;align-items:center;margin:8px 0 16px;flex-wrap:wrap}
-  .order{background:linear-gradient(180deg,#fff8e6,#ffeec4);color:#4a2c0c;border:3px solid var(--gold);border-radius:16px;padding:14px 20px;width:340px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.55)}
-  .order .tag{font-size:12px;letter-spacing:3px;color:#a06a1c;font-weight:700}
-  .order h2{font-size:27px;margin:4px 0}
-  .order .en{font-size:13px;color:#8a6a3a}
-  .needs{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-  .need{background:#fff;border:2px dashed #c9973f;border-radius:10px;padding:5px 10px;font-size:17px;font-weight:700}
-  .need.done{background:#dff5d2;border-style:solid;border-color:#6db84c;color:#2f6b1c}
-  .pot{background:rgba(38,22,8,.9);border:2px solid rgba(232,182,76,.6);border-radius:16px;padding:14px 18px;width:250px;text-align:center}
-  .pot .poticon{font-size:44px}
-  .pot .inpot{font-size:17px;min-height:26px;color:#ffd98a}
-  .pot .prog{font-size:13px;opacity:.8}
-  /* ---- player hand ---- */
-  .hand-label{text-align:center;font-size:15px;letter-spacing:2px;color:#ffd98a;margin-bottom:8px}
-  .hand{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;min-height:168px}
-  .card{width:128px;height:168px;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#ffefc9);color:#3d2408;border:3px solid #c9973f;padding:10px 8px;text-align:center;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.5);transition:transform .15s, box-shadow .15s;position:relative}
-  .card:hover{transform:translateY(-10px);box-shadow:0 16px 26px rgba(0,0,0,.55)}
-  .card .pts{position:absolute;top:6px;left:8px;background:var(--red);color:#fff;font-weight:800;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-  .card .icon{font-size:46px;margin-top:16px}
-  .card .name{font-size:23px;font-weight:800;margin-top:4px}
-  .card .en{font-size:11px;color:#8a6a3a}
-  .card .desc{font-size:12px;margin-top:5px;color:#6b4a1c;line-height:1.35}
-  .card.special{background:linear-gradient(180deg,#ffe9f2,#ffd7e8);border-color:#d96a9b}
-  .card.needed{outline:4px solid #7ed957;outline-offset:2px}
-  /* ---- controls ---- */
-  .controls{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-  button{font-family:inherit;font-size:18px;font-weight:800;border:none;border-radius:12px;padding:12px 26px;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.45)}
-  .btn-gold{background:linear-gradient(180deg,#f5c95c,#d99a2b);color:#3d2408}
-  .btn-red{background:linear-gradient(180deg,#e06a5c,#c0402f);color:#fff}
-  .btn-ghost{background:rgba(255,243,214,.12);color:var(--cream);border:2px solid rgba(232,182,76,.6)}
-  button:disabled{opacity:.45;cursor:default}
-  .rules{max-width:760px;margin:20px auto 0;background:rgba(30,18,7,.85);border:1px solid rgba(232,182,76,.4);border-radius:12px;padding:12px 18px;font-size:14px;line-height:1.7}
-  .rules b{color:#ffd98a}
-  /* ---- overlays ---- */
-  .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(10,6,3,.72)}
-  .overlay.hidden{display:none}
-  .sheet{text-align:center;background:linear-gradient(180deg,#2e1a08,#1d1105);border:3px solid var(--gold);border-radius:22px;padding:42px 54px;max-width:640px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
-  .sheet .big-icon{font-size:74px}
-  .sheet h1{font-size:44px;color:#ffd98a;margin:10px 0 4px;text-shadow:0 3px 12px rgba(0,0,0,.6)}
-  .sheet .en-title{font-size:16px;letter-spacing:2px;opacity:.85}
-  .sheet p{font-size:17px;line-height:1.7;margin:14px 0}
-  .sheet .how{text-align:left;font-size:15px;line-height:1.8;background:rgba(255,243,214,.07);border-radius:12px;padding:12px 18px;margin:14px 0}
-  .final-score{font-size:21px;color:#ffd98a;font-weight:800}
-  @media(max-width:760px){.window{display:none}.panel{min-width:160px}.card{width:104px;height:146px}.sheet{padding:28px 20px}.sheet h1{font-size:32px}}
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%, #4a2c14 0%, #2a1808 55%, #160b03 100%);
+    color:#f7ead2; min-height:100vh; overflow-x:hidden;
+  }
+  .lamp-glow { position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+    width:520px; height:300px; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(255,190,90,.45), rgba(255,190,90,0)); pointer-events:none; }
+  .lamp { position:absolute; top:0; left:50%; transform:translateX(-50%); text-align:center; pointer-events:none; }
+  .lamp .cord { width:2px; height:52px; background:#7a5a33; margin:0 auto; }
+  .lamp .shade { width:150px; height:56px; margin:0 auto;
+    background:linear-gradient(#e8a54b,#b06f24); clip-path:polygon(28% 0,72% 0,100% 100%,0 100%); }
+  .snow-window { position:absolute; top:26px; right:26px; width:168px; height:196px;
+    border:5px solid #5b3a1c; border-radius:8px; overflow:hidden;
+    background:linear-gradient(#16294d,#0d1b33); }
+  .snow-window:before,.snow-window:after { content:""; position:absolute; background:#5b3a1c; }
+  .snow-window:before { left:50%; top:0; width:5px; height:100%; }
+  .snow-window:after { top:50%; left:0; height:5px; width:100%; }
+  .flake { position:absolute; color:#dceeff; animation:fall linear infinite; }
+  @keyframes fall { from{transform:translateY(-14px)} to{transform:translateY(210px)} }
+  .wrap { position:relative; max-width:1180px; margin:0 auto; padding:18px 14px 26px; }
+  .hud-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .panel { background:rgba(43,24,8,.88); border:2px solid #c98f3d; border-radius:14px;
+    padding:12px 16px; min-width:250px; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  .panel h3 { font-size:19px; letter-spacing:1px; }
+  .panel h3 small { color:#e9c88a; font-size:11px; letter-spacing:2px; }
+  .bar { height:12px; border-radius:6px; background:#3a2410; margin:8px 0; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#ffb35c,#ff8a3d); transition:width .35s; }
+  .panel .nums { font-size:15px; }
+  .panel .nums b { font-size:21px; color:#ffd98a; }
+  .title-box { text-align:center; padding-top:44px; }
+  .title-box h1 { font-size:27px; color:#ffd98a; text-shadow:0 2px 10px rgba(255,170,60,.35); }
+  .msg { margin-top:6px; font-size:15px; color:#f3d9ab; min-height:22px; }
+  .opp-hand { display:flex; justify-content:center; gap:10px; margin:16px 0 6px; }
+  .card-back { width:64px; height:92px; border-radius:9px; border:2px solid #c98f3d;
+    background:repeating-linear-gradient(45deg,#7a3b1e 0 8px,#8a4726 8px 16px);
+    display:flex; align-items:center; justify-content:center; font-size:26px; }
+  .mid { display:flex; justify-content:center; gap:18px; margin:14px 0; flex-wrap:wrap; }
+  .order { background:#fff6e0; color:#4a2c10; border:3px solid #c98f3d; border-radius:16px;
+    padding:16px 22px; width:340px; text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.4); }
+  .order .tag { font-size:11px; letter-spacing:3px; color:#a06a28; }
+  .order h2 { font-size:30px; margin:4px 0 2px; }
+  .order .en { color:#8a6a3d; font-size:13px; margin-bottom:10px; }
+  .needs { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .need { border:2px dashed #c9a35f; border-radius:20px; padding:4px 12px; font-size:15px; background:#fff; }
+  .need.done { border-style:solid; border-color:#4da34d; background:#e7f6e3; color:#276327; }
+  .pot { background:rgba(43,24,8,.88); border:2px solid #c98f3d; border-radius:16px;
+    width:280px; padding:16px; text-align:center; }
+  .pot .steam { font-size:34px; }
+  .pot .contents { font-size:17px; margin:8px 0 4px; min-height:24px; }
+  .pot .progress { color:#e9c88a; font-size:14px; }
+  .hand-label { text-align:center; color:#e9c88a; margin:8px 0; font-size:15px; }
+  .hand { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .card { width:128px; height:178px; background:#fff6e0; color:#4a2c10; border:3px solid #c98f3d;
+    border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; position:relative;
+    transition:transform .12s, box-shadow .12s; user-select:none; }
+  .card:hover { transform:translateY(-6px); box-shadow:0 10px 20px rgba(0,0,0,.45); }
+  .card.needed { border-color:#4da34d; box-shadow:0 0 0 3px rgba(77,163,77,.45); }
+  .card.special { background:#ffe9f2; border-color:#d46a9e; }
+  .card .pts { position:absolute; top:8px; left:8px; width:30px; height:30px; border-radius:50%;
+    background:#c0392b; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; }
+  .card .icon { font-size:44px; margin-top:22px; }
+  .card .name { font-size:21px; font-weight:bold; margin-top:4px; }
+  .card .en { font-size:11px; color:#8a6a3d; }
+  .card .desc { font-size:12px; color:#7a5a33; margin-top:6px; }
+  .controls { display:flex; justify-content:center; gap:14px; margin:20px 0 12px; flex-wrap:wrap; }
+  button { font-family:inherit; font-size:17px; padding:12px 26px; border-radius:12px;
+    border:none; cursor:pointer; font-weight:bold; }
+  button:disabled { opacity:.45; cursor:default; }
+  .btn-gold { background:linear-gradient(#ffcf7d,#f0a83e); color:#4a2c10; }
+  .btn-red { background:linear-gradient(#e86a5a,#c0392b); color:#fff; }
+  .btn-ghost { background:transparent; color:#e9c88a; border:2px solid #c98f3d; }
+  .how { max-width:860px; margin:14px auto 0; background:rgba(43,24,8,.75);
+    border:1px solid #7a5a33; border-radius:12px; padding:12px 18px; font-size:14px;
+    color:#e8d3ac; line-height:1.7; }
+  .overlay { position:fixed; inset:0; background:rgba(10,5,2,.72);
+    display:flex; align-items:center; justify-content:center; z-index:10; }
+  .overlay.hidden { display:none; }
+  .sheet { background:linear-gradient(#3a2110,#241304); border:3px solid #c98f3d; border-radius:20px;
+    padding:34px 40px; text-align:center; max-width:560px; width:92%; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+  .sheet .big-icon { font-size:64px; }
+  .sheet h1 { font-size:34px; color:#ffd98a; margin:10px 0 4px; }
+  .sheet .en-title { letter-spacing:3px; font-size:12px; color:#e9c88a; }
+  .sheet p { margin:14px 0; line-height:1.8; font-size:16px; }
+  .sheet .points { background:rgba(255,246,224,.08); border-radius:12px; padding:12px 16px;
+    text-align:left; font-size:15px; line-height:1.9; margin:12px 0 18px; }
+  .final-score { font-size:19px; color:#ffd98a; margin:12px 0 18px; }
+  @media (max-height:860px) {
+    .title-box { padding-top:6px; }
+    .opp-hand { margin:8px 0 2px; }
+    .card-back { width:52px; height:74px; }
+    .mid { margin:8px 0; }
+    .order { padding:10px 18px; }
+    .order h2 { font-size:24px; }
+    .card { width:112px; height:156px; }
+    .card .icon { font-size:36px; margin-top:16px; }
+    .controls { margin:12px 0 8px; }
+    .how { display:none; }
+  }
+  @media (max-width:760px) {
+    .snow-window { display:none; }
+    .panel { min-width:0; flex:1; padding:9px 11px; }
+    .panel h3 { font-size:15px; }
+    .title-box { padding-top:8px; }
+    .title-box h1 { font-size:19px; }
+    .card { width:96px; height:140px; }
+    .card .icon { font-size:32px; margin-top:16px; }
+    .card .name { font-size:16px; }
+  }
 </style>
 </head>
 <body>
-<div class="bg"></div>
-<div class="window" id="window"></div>
-<div class="lamp"><div class="cord"></div><div class="shade"></div><div class="glow"></div></div>
-<div class="steam"><span>〰️</span><span>〰️</span><span>〰️</span></div>
+<div class="lamp-glow"></div>
+<div class="lamp"><div class="cord"></div><div class="shade"></div></div>
+<div class="snow-window" id="window"></div>
 
-<div class="wrap" id="game-ui">
-  <div class="hud">
+<div class="wrap">
+  <div class="hud-row">
     <div class="panel">
-      <h3>🍜 你 · 店主 <span class="sub">YOU</span></h3>
-      <div class="bar"><i id="p-patience-bar" style="width:100%"></i></div>
-      <div class="stats"><span>耐心 <b id="p-patience">10</b></span><span>已上菜 <b id="p-dishes">0</b>/5</span><span>得分 <b id="p-score">0</b></span></div>
+      <h3>🍜 你 · 店主 <small>YOU</small></h3>
+      <div class="bar"><i id="p-patience-bar"></i></div>
+      <div class="nums">耐心 <b id="p-patience">10</b>　已上菜 <b id="p-dishes">0</b>/5　得分 <b id="p-score">0</b></div>
     </div>
-    <div class="center-hud">
-      <div class="turn-banner" id="turn-banner">冬至夜食堂 · 汤圆牌局</div>
+    <div class="title-box">
+      <h1>冬至夜食堂 · 汤圆牌局</h1>
       <div class="msg" id="msg">凑齐订单要的食材，点牌下锅！</div>
     </div>
     <div class="panel">
-      <h3>🧣 夜客阿冬 <span class="sub">AI RIVAL</span></h3>
-      <div class="bar"><i id="a-patience-bar" style="width:100%"></i></div>
-      <div class="stats"><span>耐心 <b id="a-patience">10</b></span><span>已上菜 <b id="a-dishes">0</b>/5</span><span>得分 <b id="a-score">0</b></span></div>
+      <h3>🧣 夜客阿冬 <small>AI RIVAL</small></h3>
+      <div class="bar"><i id="a-patience-bar"></i></div>
+      <div class="nums">耐心 <b id="a-patience">10</b>　已上菜 <b id="a-dishes">0</b>/5　得分 <b id="a-score">0</b></div>
+      <div class="nums" style="font-size:13px;color:#e9c88a;margin-top:4px">备菜进度 <span id="a-progress">0/4</span>（满了就上菜）</div>
     </div>
   </div>
 
   <div class="opp-hand" id="opp-hand"></div>
 
-  <div class="table">
+  <div class="mid">
     <div class="order" id="order-card"></div>
     <div class="pot">
-      <div class="poticon">🍲</div>
-      <div class="inpot" id="pot-contents">锅是空的</div>
-      <div class="prog" id="pot-progress">把食材牌点进锅里</div>
+      <div class="steam">🍲</div>
+      <div class="contents" id="pot-contents">锅是空的</div>
+      <div class="progress" id="pot-progress">把食材牌点进锅里</div>
     </div>
   </div>
 
@@ -133,21 +161,22 @@
     <button class="btn-ghost" id="btn-restart">↻ 重新开局</button>
   </div>
 
-  <div class="rules">
+  <div class="how">
     <b>玩法：</b>看中间订单需要哪些食材，点手牌把食材下锅，凑齐自动上菜得分，并让阿冬耐心 −2。
-    先上满 <b>5 道菜</b>，或让对方<b>耐心归零</b>就赢。特殊牌：🌿 撒葱花=本道菜得分翻倍 · 🍵 热汤=自己耐心 +3 · 🌙 打烊=阿冬跳过一回合。
-    阿冬每回合也会推进他自己的订单，他上菜时你的耐心 −2。每回合可抽 1 张牌，回合结束自动补满手牌。
+    先上满 5 道菜，或让对方耐心归零就赢。特殊牌：✨ 撒葱花=本道菜得分翻倍 ·
+    🍵 热汤=自己耐心 +3 · 🌙 打烊=阿冬跳过一回合。阿冬每回合也会推进他自己的订单，
+    他上菜时你的耐心 −2。每回合可抽 1 张牌，回合结束自动补满手牌。
   </div>
 </div>
 
-<!-- TITLE -->
 <div class="overlay" id="title-screen">
   <div class="sheet">
     <div class="big-icon">🍡</div>
     <h1>冬至夜食堂 · 汤圆牌局</h1>
     <div class="en-title">WINTER SOLSTICE DINER — TANGYUAN CARD DUEL</div>
-    <p>冬至夜，雪落在窗外，暖黄吊灯下开一局牌。<br>你和夜客阿冬轮流下锅凑菜——谁先端出 5 道菜，谁就是今晚的赢家。</p>
-    <div class="how">
+    <p>冬至夜，雪落在窗外，暖黄吊灯下开一局牌。<br>
+    你和夜客阿冬轮流下锅凑菜——谁先端出 5 道菜，谁就是今晚的赢家。</p>
+    <div class="points">
       🃏 <b>凑食材：</b>点手牌下锅，凑齐订单自动上菜<br>
       ❤️ <b>耐心值：</b>上菜让对方耐心 −2，归零即败<br>
       ✨ <b>特殊牌：</b>撒葱花翻倍 · 热汤回耐心 · 打烊跳回合
@@ -156,20 +185,19 @@
   </div>
 </div>
 
-<!-- END -->
 <div class="overlay hidden" id="end-screen">
   <div class="sheet">
     <div class="big-icon" id="end-icon">🏆</div>
-    <h1 id="end-title">你赢了！</h1>
+    <h1 id="end-title">你赢了！冬至快乐</h1>
     <p id="end-text"></p>
     <div class="final-score" id="end-score"></div>
-    <p style="margin-top:18px"><button class="btn-gold" id="btn-again" style="font-size:20px;padding:12px 36px">再来一局</button></p>
+    <button class="btn-gold" id="btn-again" style="font-size:20px;padding:12px 36px">再来一局</button>
   </div>
 </div>
 
 <script>
 "use strict";
-// ---------- data ----------
+// ---------- card data ----------
 const INGREDIENTS = [
   {id:"tangyuan", name:"汤圆", en:"Tangyuan", icon:"🍡", pts:3},
   {id:"jiaozi",   name:"饺子", en:"Dumpling", icon:"🥟", pts:3},
@@ -196,167 +224,236 @@ const ORDERS = [
   {name:"桂花鸡蛋羹", en:"Osmanthus Egg Custard", needs:{jidan:2, guihua:1}},
 ];
 const WIN_DISHES = 5, START_PATIENCE = 10, HAND_SIZE = 5;
-const byId = id => INGREDIENTS.find(c=>c.id===id) || SPECIALS.find(c=>c.id===id);
+const byId = id => INGREDIENTS.find(c => c.id === id) || SPECIALS.find(c => c.id === id);
+const $ = id => document.getElementById(id);
+
+// ---------- snow ----------
+(function snow() {
+  const w = $("window");
+  for (let i = 0; i < 16; i++) {
+    const f = document.createElement("span");
+    f.className = "flake";
+    f.textContent = "❄";
+    f.style.left = (4 + Math.random() * 88) + "%";
+    f.style.fontSize = (8 + Math.random() * 9) + "px";
+    f.style.animationDuration = (4 + Math.random() * 5) + "s";
+    f.style.animationDelay = (-Math.random() * 6) + "s";
+    w.appendChild(f);
+  }
+})();
 
 // ---------- state ----------
 let S;
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function buildDeck(){
-  const d=[];
-  INGREDIENTS.forEach(c=>{const n = c.id==="conghua"?7:6; for(let i=0;i<n;i++) d.push(c.id)});
-  SPECIALS.forEach(c=>{for(let i=0;i<2;i++) d.push(c.id)});
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function buildDeck() {
+  const d = [];
+  for (const c of INGREDIENTS) {
+    const n = c.id === "conghua" ? 7 : 6;
+    for (let i = 0; i < n; i++) d.push(c.id);
+  }
+  for (const c of SPECIALS) { d.push(c.id, c.id); }
   return shuffle(d);
 }
-function drawCard(){ if(!S.deck.length) S.deck = buildDeck(); return S.deck.pop(); }
-function newOrder(exclude){ let o; do{ o = ORDERS[Math.floor(Math.random()*ORDERS.length)]; }while(o===exclude); return o; }
+function drawCard() {
+  if (!S.deck.length) S.deck = buildDeck();
+  return S.deck.pop();
+}
+function pickOrder(exclude) {
+  let o;
+  do { o = ORDERS[Math.floor(Math.random() * ORDERS.length)]; } while (o === exclude);
+  return o;
+}
+function aiNeedRoll() { return 4 + Math.floor(Math.random() * 3); } // 4..6
 
-function newGame(){
+function newGame() {
   S = {
-    deck: buildDeck(), hand: [], pot: {}, doubleNext:false, drewThisTurn:false, skipAI:false, over:false,
-    player:{patience:START_PATIENCE, dishes:0, score:0},
-    ai:{patience:START_PATIENCE, dishes:0, score:0, progress:0, need:4, hand:5},
+    deck: buildDeck(), hand: [], pot: {},
+    doubleNext: false, drewThisTurn: false, skipAI: false, over: false,
+    player: { patience: START_PATIENCE, dishes: 0, score: 0 },
+    ai: { patience: START_PATIENCE, dishes: 0, score: 0, progress: 0, need: aiNeedRoll(), hand: 5 },
     order: null,
   };
-  S.order = newOrder(null);
-  for(let i=0;i<HAND_SIZE;i++) S.hand.push(drawCard());
-  document.getElementById("end-screen").classList.add("hidden");
-  document.getElementById("title-screen").classList.add("hidden");
+  S.order = pickOrder(null);
+  while (S.hand.length < HAND_SIZE) S.hand.push(drawCard());
+  $("end-screen").classList.add("hidden");
+  $("title-screen").classList.add("hidden");
   setMsg("新订单来了！点手牌把食材下锅，凑齐就上菜。");
   render();
 }
 
 // ---------- helpers ----------
-const $ = id => document.getElementById(id);
-function setMsg(t){ $("msg").textContent = t; }
-function orderProgress(){
-  let have=0, total=0;
-  for(const [id,n] of Object.entries(S.order.needs)){ total+=n; have+=Math.min(S.pot[id]||0, n); }
-  return {have,total};
+function setMsg(t) { $("msg").textContent = t; }
+function orderProgress() {
+  let have = 0, total = 0;
+  for (const [id, n] of Object.entries(S.order.needs)) {
+    total += n;
+    have += Math.min(S.pot[id] || 0, n);
+  }
+  return { have, total };
 }
-function potComplete(){ const p=orderProgress(); return p.have>=p.total; }
-function potScore(){
-  let s=0; for(const [id,n] of Object.entries(S.pot)) s += (byId(id).pts||0)*n;
-  return S.doubleNext ? s*2 : s;
+function potComplete() {
+  const p = orderProgress();
+  return p.have >= p.total;
+}
+function potScore() {
+  let s = 0;
+  for (const [id, n] of Object.entries(S.pot)) s += (byId(id).pts || 0) * n;
+  return S.doubleNext ? s * 2 : s;
 }
 
 // ---------- render ----------
-function render(){
-  $("p-patience").textContent=S.player.patience; $("p-dishes").textContent=S.player.dishes; $("p-score").textContent=S.player.score;
-  $("a-patience").textContent=S.ai.patience; $("a-dishes").textContent=S.ai.dishes; $("a-score").textContent=S.ai.score;
-  $("p-patience-bar").style.width=Math.max(0,S.player.patience/START_PATIENCE*100)+"%";
-  $("a-patience-bar").style.width=Math.max(0,S.ai.patience/START_PATIENCE*100)+"%";
-  $("opp-hand").innerHTML = Array.from({length:S.ai.hand},()=>'<div class="card-back">🍡</div>').join("");
-  const needsHtml = Object.entries(S.order.needs).map(([id,n])=>{
-    const have=S.pot[id]||0, done=have>=n, c=byId(id);
-    return `<span class="need ${done?"done":""}">${c.icon} ${c.name} ${Math.min(have,n)}/${n}</span>`;
+function render() {
+  $("p-patience").textContent = S.player.patience;
+  $("p-dishes").textContent = S.player.dishes;
+  $("p-score").textContent = S.player.score;
+  $("a-patience").textContent = S.ai.patience;
+  $("a-dishes").textContent = S.ai.dishes;
+  $("a-score").textContent = S.ai.score;
+  $("a-progress").textContent = S.ai.progress + "/" + S.ai.need;
+  $("p-patience-bar").style.width = Math.max(0, S.player.patience / START_PATIENCE * 100) + "%";
+  $("a-patience-bar").style.width = Math.max(0, S.ai.patience / START_PATIENCE * 100) + "%";
+  $("opp-hand").innerHTML = Array.from({ length: S.ai.hand }, () => '<div class="card-back">🍡</div>').join("");
+  const needsHtml = Object.entries(S.order.needs).map(([id, n]) => {
+    const have = S.pot[id] || 0, done = have >= n, c = byId(id);
+    return `<span class="need ${done ? "done" : ""}">${c.icon} ${c.name} ${Math.min(have, n)}/${n}</span>`;
   }).join("");
-  $("order-card").innerHTML = `<div class="tag">今晚订单 · TONIGHT'S ORDER</div><h2>${S.order.name}</h2><div class="en">${S.order.en}</div><div class="needs">${needsHtml}</div>`;
-  const potItems = Object.entries(S.pot).filter(([,n])=>n>0);
-  $("pot-contents").textContent = potItems.length ? potItems.map(([id,n])=>`${byId(id).icon}${byId(id).name}×${n}`).join("  ") : "锅是空的";
-  const p=orderProgress();
-  $("pot-progress").textContent = potItems.length ? `进度 ${p.have}/${p.total} · 这锅值 ${potScore()} 分${S.doubleNext?"（翻倍中✨）":""}` : "把食材牌点进锅里";
-  $("hand").innerHTML = S.hand.map((id,i)=>{
-    const c=byId(id), needed = !c.special && (S.pot[id]||0) < (S.order.needs[id]||0);
-    return `<div class="card ${c.special?"special":""} ${needed?"needed":""}" data-i="${i}" title="${c.desc||c.name}">
-      <div class="pts">${c.special?"★":c.pts}</div><div class="icon">${c.icon}</div>
-      <div class="name">${c.name}</div><div class="en">${c.en}</div>
-      <div class="desc">${c.special?c.desc:"食材 · "+c.pts+" 分"}</div></div>`;
+  $("order-card").innerHTML =
+    `<div class="tag">今晚订单 · TONIGHT'S ORDER</div><h2>${S.order.name}</h2>` +
+    `<div class="en">${S.order.en}</div><div class="needs">${needsHtml}</div>`;
+  const potItems = Object.entries(S.pot).filter(([, n]) => n > 0);
+  $("pot-contents").textContent = potItems.length
+    ? potItems.map(([id, n]) => `${byId(id).icon}${byId(id).name}×${n}`).join("  ")
+    : "锅是空的";
+  const p = orderProgress();
+  $("pot-progress").textContent = potItems.length
+    ? `进度 ${p.have}/${p.total} · 这锅值 ${potScore()} 分${S.doubleNext ? "（翻倍中✨）" : ""}`
+    : "把食材牌点进锅里";
+  $("hand").innerHTML = S.hand.map((id, i) => {
+    const c = byId(id);
+    const needed = !c.special && (S.pot[id] || 0) < (S.order.needs[id] || 0);
+    return `<div class="card ${c.special ? "special" : ""} ${needed ? "needed" : ""}" data-i="${i}" title="${c.desc || c.name}">` +
+      `<div class="pts">${c.special ? "★" : c.pts}</div><div class="icon">${c.icon}</div>` +
+      `<div class="name">${c.name}</div><div class="en">${c.en}</div>` +
+      `<div class="desc">${c.special ? c.desc : "食材 · " + c.pts + " 分"}</div></div>`;
   }).join("");
-  document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>playCard(+el.dataset.i)));
+  document.querySelectorAll(".card").forEach(el =>
+    el.addEventListener("click", () => playCard(+el.dataset.i)));
   $("btn-draw").disabled = S.drewThisTurn || S.over;
   $("btn-end").disabled = S.over;
 }
 
 // ---------- gameplay ----------
-function playCard(i){
-  if(S.over) return;
-  const id=S.hand[i], c=byId(id);
-  if(c.special){
-    S.hand.splice(i,1);
-    if(id==="double"){ S.doubleNext=true; setMsg("✨ 撒葱花！这道菜得分翻倍！"); }
-    if(id==="soup"){ S.player.patience=Math.min(START_PATIENCE,S.player.patience+3); setMsg("🍵 一碗热汤下肚，你的耐心 +3。"); }
-    if(id==="close"){ S.skipAI=true; setMsg("🌙 挂上打烊牌，阿冬下回合只能干瞪眼。"); }
-    render(); return;
+function playCard(i) {
+  if (S.over) return;
+  const id = S.hand[i], c = byId(id);
+  if (c.special) {
+    S.hand.splice(i, 1);
+    if (id === "double") { S.doubleNext = true; setMsg("✨ 撒葱花！这道菜得分翻倍。"); }
+    if (id === "soup") {
+      S.player.patience = Math.min(START_PATIENCE, S.player.patience + 3);
+      setMsg("🍵 一碗热汤下肚，耐心 +3。");
+    }
+    if (id === "close") { S.skipAI = true; setMsg("🌙 挂上打烊牌，阿冬这回合只能干等。"); }
+    render();
+    return;
   }
-  const need=S.order.needs[id]||0, have=S.pot[id]||0;
-  if(have>=need){ setMsg(`「${S.order.name}」不需要更多${c.name}了，换一张或抽牌看看。`); return; }
-  S.hand.splice(i,1);
-  S.pot[id]=have+1;
-  if(potComplete()) serveDish();
-  else { setMsg(`${c.icon} ${c.name}下锅了！还差一点点。`); render(); }
+  S.hand.splice(i, 1);
+  S.pot[id] = (S.pot[id] || 0) + 1;
+  if (potComplete()) { serveDish(); return; }
+  setMsg(`${c.icon} ${c.name}下锅了，还差一点点。`);
+  render();
 }
 
-function serveDish(){
-  const gained=potScore();
-  S.player.score+=gained; S.player.dishes+=1; S.ai.patience-=2;
-  setMsg(`🍽️ 上菜！「${S.order.name}」端上桌 +${gained} 分，阿冬耐心 −2！`);
-  S.pot={}; S.doubleNext=false;
-  const old=S.order; S.order=newOrder(old);
-  while(S.hand.length<HAND_SIZE) S.hand.push(drawCard());
+function serveDish() {
+  const gained = potScore();
+  S.player.score += gained;
+  S.player.dishes += 1;
+  S.ai.patience -= 2;
+  setMsg(`🍽️ 「${S.order.name}」上菜！+${gained} 分，阿冬耐心 −2。`);
+  S.pot = {};
+  S.doubleNext = false;
+  S.order = pickOrder(S.order);
+  while (S.hand.length < HAND_SIZE) S.hand.push(drawCard());
   render();
   checkEnd();
 }
 
-function aiTurn(){
-  if(S.over) return;
-  if(S.skipAI){ S.skipAI=false; setMsg("🌙 阿冬看着打烊牌发呆，这一回合跳过。你继续！"); return; }
-  S.ai.progress += 1 + (Math.random()<0.35?1:0);
-  S.ai.hand = 4 + Math.floor(Math.random()*3);
-  if(S.ai.progress>=S.ai.need){
-    S.ai.progress=0; S.ai.need=4+Math.floor(Math.random()*3);
-    S.ai.dishes+=1; S.ai.score+=8+Math.floor(Math.random()*6); S.player.patience-=2;
-    setMsg(`🧣 阿冬也端出一道菜！你的耐心 −2（剩 ${Math.max(0,S.player.patience)}）。轮到你了。`);
+function aiTurn() {
+  if (S.skipAI) {
+    S.skipAI = false;
+    setMsg("🌙 打烊牌生效，阿冬跳过这一回合。轮到你了。");
+    return;
+  }
+  S.ai.progress += Math.random() < 0.35 ? 2 : 1;
+  if (S.ai.progress >= S.ai.need) {
+    S.ai.progress = 0;
+    S.ai.need = aiNeedRoll();
+    S.ai.dishes += 1;
+    const pts = 6 + Math.floor(Math.random() * 7);
+    S.ai.score += pts;
+    S.player.patience -= 2;
+    setMsg(`🧣 阿冬抢先上了一道菜（+${pts} 分），你的耐心 −2。轮到你了。`);
   } else {
     setMsg(`🧣 阿冬正在备菜（进度 ${S.ai.progress}/${S.ai.need}）……轮到你了。`);
   }
-  render(); checkEnd();
 }
 
-function endTurn(){
-  if(S.over) return;
-  S.hand.push(drawCard()); S.hand.push(drawCard());
-  while(S.hand.length<HAND_SIZE) S.hand.push(drawCard());
-  S.drewThisTurn=false;
+function endTurn() {
+  if (S.over) return;
+  aiTurn();
+  if (checkEnd()) return;
+  S.hand.push(drawCard(), drawCard());
+  while (S.hand.length < HAND_SIZE) S.hand.push(drawCard());
+  S.drewThisTurn = false;
   render();
-  setTimeout(aiTurn, 650);
 }
 
-function checkEnd(){
-  if(S.player.dishes>=WIN_DISHES || S.ai.patience<=0) return endGame(true);
-  if(S.ai.dishes>=WIN_DISHES || S.player.patience<=0) return endGame(false);
+function checkEnd() {
+  if (S.player.dishes >= WIN_DISHES || S.ai.patience <= 0) { endGame(true); return true; }
+  if (S.ai.dishes >= WIN_DISHES || S.player.patience <= 0) { endGame(false); return true; }
+  return false;
 }
-function endGame(won){
-  S.over=true;
-  $("end-icon").textContent = won?"🏆":"🧣";
-  $("end-title").textContent = won?"你赢了！冬至快乐":"阿冬赢了这一局";
+
+function endGame(won) {
+  S.over = true;
+  $("end-icon").textContent = won ? "🏆" : "🧣";
+  $("end-title").textContent = won ? "你赢了！冬至快乐" : "阿冬赢了这一局";
   $("end-text").textContent = won
     ? "最后一道菜端上桌，窗外雪正落，店里暖意融融。今晚的牌局，你是赢家。"
     : "阿冬先把菜上齐了。别急，锅还热着——再来一局，把场子找回来。";
-  $("end-score").textContent = `你 ${S.player.score} 分 · ${S.player.dishes} 道菜　|　阿冬 ${S.ai.score} 分 · ${S.ai.dishes} 道菜`;
+  $("end-score").textContent =
+    `你 ${S.player.score} 分 · ${S.player.dishes} 道菜　|　阿冬 ${S.ai.score} 分 · ${S.ai.dishes} 道菜`;
   $("end-screen").classList.remove("hidden");
   render();
 }
 
-// ---------- wiring ----------
+// ---------- controls ----------
 $("btn-start").addEventListener("click", newGame);
 $("btn-again").addEventListener("click", newGame);
 $("btn-restart").addEventListener("click", newGame);
 $("btn-end").addEventListener("click", endTurn);
-$("btn-draw").addEventListener("click", ()=>{
-  if(S.over||S.drewThisTurn) return;
-  S.hand.push(drawCard()); S.drewThisTurn=true;
-  setMsg("抽了一张新牌，看看能不能凑上订单。"); render();
+$("btn-draw").addEventListener("click", () => {
+  if (S.over || S.drewThisTurn) return;
+  S.hand.push(drawCard());
+  S.drewThisTurn = true;
+  setMsg("抽了一张新牌，看看能不能凑上订单。");
+  render();
 });
-document.addEventListener("keydown", e=>{
-  if(e.code==="Space"){ e.preventDefault(); $("btn-draw").click(); }
-  if(e.code==="Enter"){ $("btn-end").click(); }
+document.addEventListener("keydown", e => {
+  if (!S || S.over) return;
+  if (e.code === "Space") { e.preventDefault(); $("btn-draw").click(); }
+  if (e.code === "Enter") { e.preventDefault(); endTurn(); }
 });
-// snow
-(function(){ const w=$("window"); for(let i=0;i<22;i++){ const s=document.createElement("span"); s.className="snow"; s.textContent="❄"; s.style.left=Math.random()*170+"px"; s.style.fontSize=(8+Math.random()*9)+"px"; s.style.animationDuration=(3+Math.random()*4)+"s"; s.style.animationDelay=(-Math.random()*5)+"s"; w.appendChild(s);} })();
-// demo state behind title screen (for first paint / screenshots)
-S = { deck:buildDeck(), hand:["tangyuan","guihua","jiuniang","jiaozi","double"], pot:{tangyuan:1}, doubleNext:false, drewThisTurn:false, skipAI:false, over:false,
-  player:{patience:8,dishes:2,score:17}, ai:{patience:6,dishes:1,score:9,progress:1,need:3,hand:5}, order:ORDERS[0] };
-render();
+
+// A friendly demo table behind the title screen.
+newGame();
+$("title-screen").classList.remove("hidden");
 </script>
 </body>
 </html>
